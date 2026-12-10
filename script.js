@@ -357,6 +357,154 @@
 
   // Numbering above must match the order of sources in index.html.
 
+  // ---------- Draggable window ----------
+  const win = $("win"), bar = $("titlebar"), desk = $("desktop");
+  const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
+  let drag = null;
+
+  function placeWindow(left, top) {
+    const W = desk.clientWidth, H = desk.clientHeight - 44, w = win.offsetWidth;
+    left = Math.min(Math.max(left, 100 - w), W - 100);   // keep part of the window on screen
+    top = Math.min(Math.max(top, 0), H - 34);            // keep the title bar reachable
+    win.style.left = left + "px";
+    win.style.top = top + "px";
+  }
+  function recenterWindow() {
+    win.style.left = win.style.top = win.style.transform = "";
+    win.classList.remove("moved");
+  }
+  bar.addEventListener("pointerdown", (e) => {
+    if (isPhone() || e.button !== 0) return;
+    const wr = win.getBoundingClientRect(), dr = desk.getBoundingClientRect();
+    win.style.transform = "none";
+    win.classList.add("moved", "dragging");
+    placeWindow(wr.left - dr.left, wr.top - dr.top);
+    drag = { dx: e.clientX - wr.left, dy: e.clientY - wr.top };
+    bar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dr = desk.getBoundingClientRect();
+    placeWindow(e.clientX - dr.left - drag.dx, e.clientY - dr.top - drag.dy);
+  });
+  const endDrag = () => { drag = null; win.classList.remove("dragging"); };
+  bar.addEventListener("pointerup", endDrag);
+  bar.addEventListener("pointercancel", endDrag);
+  bar.addEventListener("dblclick", recenterWindow);
+  window.addEventListener("resize", () => {
+    if (!win.classList.contains("moved")) return;
+    if (isPhone()) recenterWindow();
+    else placeWindow(parseFloat(win.style.left), parseFloat(win.style.top));
+  });
+
+  // ---------- Floating soap bubbles ----------
+  (function bubbles() {
+    const layer = $("bubbles");
+    const live = [];
+    let W = 0, H = 0, pops = 0, last = 0, running = false, visible = true;
+
+    function measure() { W = layer.clientWidth; H = layer.clientHeight; }
+    function target() { return W < 640 ? 0 : W < 1000 ? 5 : 7; }
+
+    function spawn() {
+      measure();
+      if (live.length >= target()) return;
+      const r = 26 + Math.random() * 44;
+      let x = 0, y = 0;
+      for (let t = 0; t < 30; t++) {   // find a spot that doesn't overlap another bubble
+        x = r + Math.random() * (W - 2 * r);
+        y = r + Math.random() * (H - 2 * r);
+        if (live.every((b) => Math.hypot(b.x - x, b.y - y) > b.r + r + 8)) break;
+      }
+      const speed = reduceMotion ? 0 : 18 + Math.random() * 26;
+      const dir = Math.random() * Math.PI * 2;
+      const el = document.createElement("div");
+      el.className = "bubble";
+      el.style.width = el.style.height = 2 * r + "px";
+      const film = document.createElement("i");
+      film.style.setProperty("--hue", Math.round(Math.random() * 360) + "deg");
+      el.append(film);
+      const b = { x, y, r, vx: Math.cos(dir) * speed, vy: Math.sin(dir) * speed, el };
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); pop(b); });
+      layer.append(el);
+      live.push(b);
+      draw(b);
+    }
+
+    function draw(b) { b.el.style.transform = "translate(" + (b.x - b.r) + "px," + (b.y - b.r) + "px)"; }
+
+    function pop(b) {
+      const i = live.indexOf(b);
+      if (i < 0) return;
+      live.splice(i, 1);
+      b.el.classList.add("popping");
+      for (let k = 0; k < 8; k++) {
+        const d = document.createElement("span");
+        d.className = "drop";
+        d.style.setProperty("--a", (k * 45 + Math.random() * 20) + "deg");
+        d.style.setProperty("--d", (b.r * 0.9 + Math.random() * b.r * 0.6) + "px");
+        b.el.append(d);
+      }
+      setTimeout(() => b.el.remove(), reduceMotion ? 0 : 420);
+      pops++;
+      if (pops === 10) showToast("Ten bubbles popped. Issues closed: zero.");
+      setTimeout(spawn, 2500 + Math.random() * 3500);
+    }
+
+    function step(dt) {
+      for (const b of live) {
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+        if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
+        if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); }
+      }
+      // bubbles bounce off each other (heavier = bigger)
+      for (let i = 0; i < live.length; i++) {
+        for (let j = i + 1; j < live.length; j++) {
+          const a = live[i], c = live[j];
+          const dx = c.x - a.x, dy = c.y - a.y, dist = Math.hypot(dx, dy), min = a.r + c.r;
+          if (dist === 0 || dist >= min) continue;
+          const nx = dx / dist, ny = dy / dist, ma = a.r * a.r, mc = c.r * c.r;
+          const overlap = (min - dist) / 2;
+          a.x -= nx * overlap; a.y -= ny * overlap; c.x += nx * overlap; c.y += ny * overlap;
+          const rel = (a.vx - c.vx) * nx + (a.vy - c.vy) * ny;
+          if (rel <= 0) continue;
+          const imp = (2 * rel) / (ma + mc);
+          a.vx -= imp * mc * nx; a.vy -= imp * mc * ny;
+          c.vx += imp * ma * nx; c.vy += imp * ma * ny;
+        }
+      }
+      live.forEach(draw);
+    }
+
+    function frame(t) {
+      if (!running) return;
+      const dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      step(dt);
+      requestAnimationFrame(frame);
+    }
+    function updateRunning() {
+      const should = !reduceMotion && visible && !document.hidden && live.length > 0;
+      if (should && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+      if (!should) running = false;
+    }
+
+    measure();
+    for (let k = 0; k < target(); k++) spawn();
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; updateRunning(); }).observe(layer);
+    document.addEventListener("visibilitychange", updateRunning);
+    window.addEventListener("resize", () => {
+      measure();
+      while (live.length > target()) { const b = live.pop(); b.el.remove(); }
+      while (live.length < target()) spawn();
+      updateRunning();
+    });
+    setInterval(updateRunning, 1000);  // restarts motion after bubbles respawn
+  })();
+
   // ---------- Global controls ----------
   document.addEventListener("keydown", (ev) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
