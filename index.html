@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer: a simulation about open source and who pays for it</title>
+<meta name="description" content="A short interactive simulation about volunteer open source maintainers, social engineering and supply-chain attacks, with analysis and sources.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#analysis">Skip to the analysis</a>
+
+<main>
+<h1 class="sr-only">Maintainer: a simulation about open source and who pays for it</h1>
+
+<!-- ============ THE DESKTOP / SIMULATION ============ -->
+<section class="desktop" id="desktop" aria-label="Maintainer simulation">
+  <div class="wallpaper" aria-hidden="true">
+    <div class="flare"></div>
+    <svg class="bubbles" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="bub" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+          <stop offset=".35" stop-color="#bff1ff" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#6fd0f2" stop-opacity=".12"/>
+        </radialGradient>
+      </defs>
+      <g fill="url(#bub)" stroke="#fff" stroke-opacity=".55">
+        <circle cx="140" cy="560" r="46"/><circle cx="210" cy="470" r="22"/><circle cx="95" cy="400" r="14"/>
+        <circle cx="1040" cy="300" r="58"/><circle cx="960" cy="410" r="20"/><circle cx="1110" cy="450" r="30"/>
+        <circle cx="620" cy="620" r="18"/><circle cx="780" cy="540" r="34"/><circle cx="330" cy="170" r="26"/>
+        <circle cx="900" cy="120" r="16"/><circle cx="520" cy="90" r="38"/>
+      </g>
+    </svg>
+    <svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be15a"/><stop offset="1" stop-color="#3b9a3a"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc94c"/><stop offset="1" stop-color="#1f7a35"/></linearGradient>
+      </defs>
+      <path d="M0 120 C220 40 420 60 640 110 C860 160 1020 90 1200 60 L1200 260 L0 260Z" fill="url(#h1)"/>
+      <path d="M0 190 C260 120 500 170 760 190 C940 205 1080 160 1200 140 L1200 260 L0 260Z" fill="url(#h2)"/>
+    </svg>
+  </div>
+
+  <ul class="icons" aria-label="Desktop shortcuts">
+    <li><button type="button" class="icon" data-joke="Day Job: 9 to 5. This is the 5 to 1 a.m. shift.">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="26" rx="5"/><path d="M17 14v-4h14v4"/><path d="M6 25h36"/></svg><span>Day Job</span></button></li>
+    <li><button type="button" class="icon" data-joke="412 open issues. None of them are paying.">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="5"/><path d="M15 17h18M15 25h18M15 33h10"/></svg><span>Issues (412)</span></button></li>
+    <li><button type="button" class="icon" data-joke="The coffee is cold. It has been cold since Tuesday.">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 16h26v14a10 10 0 0 1-10 10h-6A10 10 0 0 1 9 30z"/><path d="M35 20h3a5 5 0 0 1 0 10h-3"/><path d="M16 6c-2 3 2 4 0 8M24 6c-2 3 2 4 0 8"/></svg><span>Coffee</span></button></li>
+  </ul>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="window" id="win" role="region" aria-labelledby="win-title">
+    <div class="titlebar">
+      <span class="gem" aria-hidden="true"></span>
+      <span class="win-title" id="win-title">Inbox &ndash; tinyzip maintainer</span>
+      <span class="wbtns" aria-hidden="true"><i class="wb min"></i><i class="wb max"></i><i class="wb close"></i></span>
+    </div>
+    <div class="win-body">
+      <div class="toolbar">
+        <div class="stress">
+          <span class="stress-label" id="stress-label">Stress</span>
+          <div class="meter" id="meter" role="progressbar" aria-labelledby="stress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+          <span class="stress-num" id="stress-num">35</span>
+        </div>
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="split">
+        <ol class="list" id="list" aria-label="Messages"></ol>
+        <article class="reader" id="reader" tabindex="-1" aria-live="polite"></article>
+      </div>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <button type="button" class="orb" data-joke="This orb does nothing. Neither does the cold coffee." aria-label="Start orb (decorative)"><span></span></button>
+    <div class="task"><i class="gem sm" aria-hidden="true"></i>Inbox</div>
+    <div class="tray">
+      <button type="button" class="skip-sim" id="skip-sim">Skip the simulation</button>
+      <time class="clock" id="clock">Day 1 &middot; 9:00 PM</time>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE REVEAL (filled in by script.js) ============ -->
+<section class="page reveal" id="reveal" hidden aria-labelledby="reveal-title">
+  <div class="wrap" id="reveal-content"></div>
+</section>
+
+<!-- ============ THE STUDENT'S ANALYSIS ============ -->
+<section class="page analysis" id="analysis" aria-labelledby="analysis-title">
+  <div class="wrap">
+    <h2 id="analysis-title">Do companies owe the open source software they run on?</h2>
+    <p class="lede">The simulation was fictional. The question it raises is not: businesses run on code that unpaid volunteers write and secure in their spare time. This section is the written analysis.</p>
+
+    <h3>The problem</h3>
+    <div class="placeholder">
+      <p><strong>[Replace with your own writing.]</strong> Describe the dilemma in your own words, using class materials plus the cases above (xz Utils, event-stream, the 2003 kernel attempt). Possible points: who actually maintains the code companies depend on, why volunteers are easy to pressure, and why a "helpful" stranger is hard to turn down.</p>
+    </div>
+
+    <h3>Benefits and risks of open source in companies</h3>
+    <div class="placeholder">
+      <p><strong>[Replace with your own writing.]</strong> Cover both sides. Benefits might include cost, transparency, speed, and many eyes on the code. Risks might include unpaid maintainers, trust given too easily, and dependencies nobody tracks. Consider adding Heartbleed (2014) and Log4Shell (2021) as examples of widely used code that was badly under-resourced. These two need sources added below before you cite them.</p>
+    </div>
+
+    <h3>My viewpoint</h3>
+    <div class="placeholder">
+      <p><strong>[Replace with your own writing.]</strong> State your position on the question in the heading above and defend it. Which ethical framework from class fits best (for example utilitarian, duty-based, or fairness-based)? What would the strongest opposing argument say, and why do you disagree?</p>
+    </div>
+
+    <h3>A workable solution</h3>
+    <div class="placeholder">
+      <p><strong>[Replace with your own writing.]</strong> Propose something concrete and say who would do it. Ideas to weigh: companies funding the projects they ship, paid security audits for critical libraries, shared maintainer teams so no project has a single point of failure, or requirements for companies to list and support their open source dependencies. Explain how it would work and what it would cost.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="page sources" id="sources" aria-labelledby="sources-title">
+  <div class="wrap">
+    <h2 id="sources-title">Sources</h2>
+
+    <h3>xz Utils (2021&ndash;2024)</h3>
+    <ul>
+      <li id="src-xz-timeline"><a href="https://research.swtch.com/xz-timeline">Timeline of the xz open source attack</a>, Russ Cox, research!rsc.</li>
+      <li id="src-xz-paper"><a href="https://arxiv.org/html/2404.08987v1">Analysis of the xz Utils supply chain attack</a>, arXiv 2404.08987.</li>
+      <li id="src-xz-intercept"><a href="https://theintercept.com/2024/04/03/linux-hack-xz-utils-backdoor/">Linux hack: the xz Utils backdoor</a>, The Intercept, April 3, 2024.</li>
+      <li id="src-xz-register"><a href="https://www.theregister.com/2024/04/01/xz_backdoor_open_source">xz backdoor and open source</a>, The Register, April 1, 2024.</li>
+      <li id="src-xz-cyberscoop"><a href="https://cyberscoop.com/xz-utils-open-source/">xz Utils and open source</a>, CyberScoop.</li>
+      <li id="src-xz-techtarget"><a href="https://www.techtarget.com/cybersecurity/news/366577602/XZ-backdoor-discovery-reveals-Linux-supply-chain-attack">XZ backdoor discovery reveals Linux supply chain attack</a>, TechTarget.</li>
+    </ul>
+
+    <h3>event-stream (2018)</h3>
+    <ul>
+      <li id="src-es-npm"><a href="https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident">Details about the event-stream incident</a>, npm blog.</li>
+      <li id="src-es-sw"><a href="https://www.securityweek.com/cryptocurrency-stealing-code-distributed-popular-library/amp/">Cryptocurrency-stealing code distributed in popular library</a>, SecurityWeek.</li>
+      <li id="src-es-cncf"><a href="https://tag-security.cncf.io/community/catalog/compromises/2018/event_stream/">The event-stream vulnerability</a>, CNCF TAG Security.</li>
+      <li id="src-es-sophos"><a href="https://news.sophos.com/?p=432939">event-stream coverage</a>, Sophos News.</li>
+    </ul>
+
+    <h3>Linux kernel backdoor attempt (2003)</h3>
+    <ul>
+      <li id="src-k-princeton"><a href="https://blog.citp.princeton.edu/2013/10/09/the-linux-backdoor-attempt-of-2003/">The Linux Backdoor Attempt of 2003</a>, Freedom to Tinker, Princeton CITP, Oct. 9, 2013.</li>
+      <li id="src-k-lkml"><a href="https://lkml.indiana.edu/0311.0/0635.html">Re: BK2CVS problem</a>, Linux kernel mailing list archive, Nov. 5, 2003.</li>
+      <li id="src-k-nvd"><a href="https://nvd.nist.gov/vuln/detail/CVE-2003-1161">CVE-2003-1161</a>, National Vulnerability Database.</li>
+    </ul>
+
+    <h3>Class materials and other sources</h3>
+    <div class="placeholder"><p><strong>[Add your own.]</strong> Class readings, any sources for Heartbleed and Log4Shell, and anything else you cite, in the citation style your instructor requires.</p></div>
+
+    <p class="note">The simulation's project, "tinyzip", the company "Brightmoor Systems" and every character in it are invented. Nothing on this site collects or sends any data about you.</p>
+  </div>
+</section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
