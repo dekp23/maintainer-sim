@@ -86,24 +86,29 @@
     <p class="lede">The simulation was fictional. The question it raises is not: businesses run on code that unpaid volunteers write and secure in their spare time. This section is the written analysis.</p>
 
     <h3>The problem</h3>
-    <div class="placeholder">
-      <p><strong>[Replace with your own writing.]</strong> Describe the dilemma in your own words, using class materials plus the cases above (xz Utils, event-stream, the 2003 kernel attempt). Possible points: who actually maintains the code companies depend on, why volunteers are easy to pressure, and why a "helpful" stranger is hard to turn down.</p>
-    </div>
+    <p>Open source software is integral to the ecosystem of the online world. Operating systems, web servers, programming languages and the small libraries inside almost every app are built in the open, and anyone can use, study and modify them for free. That freedom is a big part of why creativity has flourished online: a student, a startup and a large company can all build on the same foundation.</p>
+    <p>However, when open source is used in the private sector, the stakes change. A library that started as one person's hobby can end up inside products running on millions of devices, and the company shipping it may never think about who actually maintains it. Many companies don't fully realize that most open source projects accept contributions from anyone. Anyone can open a pull request, and the maintainer decides what gets merged. If that maintainer is tired, rushed or short on time, a malicious change can be merged without being fully examined.</p>
+    <p>The real attacks described above were even more patient than one bad pull request. In the xz Utils case, the attacker spent years sending helpful patches and building trust before becoming a maintainer.<a class="ref" href="#src-xz-paper" aria-label="Source 2">[2]</a> In event-stream, the original author handed the whole project to a volunteer who offered to help.<a class="ref" href="#src-es-sophos" aria-label="Source 10">[10]</a> In both cases the weak point was not the code itself but a single overworked person, and the companies depending on that person's work were not part of the defense. Because projects depend on other projects, a company can also be running code it never chose directly, pulled in as a dependency of a dependency.</p>
 
     <h3>Benefits and risks of open source in companies</h3>
-    <div class="placeholder">
-      <p><strong>[Replace with your own writing.]</strong> Cover both sides. Benefits might include cost, transparency, speed, and many eyes on the code. Risks might include unpaid maintainers, trust given too easily, and dependencies nobody tracks. Consider adding Heartbleed (2014) and Log4Shell (2021) as examples of widely used code that was badly under-resourced. These two need sources added below before you cite them.</p>
-    </div>
+    <p>The benefits of open source software are abundant. It is free to use, which lowers the cost of building almost anything. Depending on the license, companies can fork a project and tailor it to their own needs. Permissive licenses such as MIT and Apache allow this with few conditions, while copyleft licenses such as the GPL require that changes be shared under the same terms when the software is distributed. Because the source code is public, anyone can inspect how it works instead of taking a vendor's word for it, and widely used projects often come with detailed documentation and large communities that answer questions and fix bugs.</p>
+    <p>While the benefits are numerous, the risks also exist for commercial use. Most maintainers are unpaid, and many important projects are kept running by one or two people in their spare time. As mentioned earlier, the security of the code depends on those maintainers, which makes them a target: an attacker doesn't need to break the code if they can pressure, trick or replace the person who controls it. Projects can also be abandoned when a maintainer burns out, leaving companies running code that nobody is fixing. Finally, almost every open source license states that the software is provided "as is," with no warranty. Legally, the maintainer owes the company nothing. The risk belongs to whoever chooses to ship it.</p>
 
     <h3>My viewpoint</h3>
-    <div class="placeholder">
-      <p><strong>[Replace with your own writing.]</strong> State your position on the question in the heading above and defend it. Which ethical framework from class fits best (for example utilitarian, duty-based, or fairness-based)? What would the strongest opposing argument say, and why do you disagree?</p>
-    </div>
+    <p>My viewpoint is that of a strong advocate for open source software. I contribute actively to numerous open source projects and use open source tools daily. I have seen how much good work volunteers give away, and I don't think the answer to attacks like these is to trust open source less as a whole.</p>
+    <p>As an active participant in the open source ecosystem, I understand and advocate for careful examination of whatever project I decide to use. Before I depend on something, I look at who maintains it, how active it is, how changes get reviewed, and whether anything about the project has suddenly changed. That habit costs one person very little. Companies that profit from open source have an even stronger duty to do the same, because their choices affect every user of their products, not just themselves.</p>
+    <p>Some people argue that the responsibility belongs to the maintainers: they published the code, so they should secure it. I disagree. Maintainers give their work away with no warranty and usually no pay, and expecting unpaid volunteers to defend products worth millions shifts the cost onto the people with the fewest resources. The xz backdoor was caught because one engineer happened to investigate a performance problem, not because of any company's process.<a class="ref" href="#src-xz-intercept" aria-label="Source 3">[3]</a> The party that chooses to build on a project, and profits from it, is the one that should carry the burden of checking it.</p>
 
     <h3>A workable solution</h3>
-    <div class="placeholder">
-      <p><strong>[Replace with your own writing.]</strong> Propose something concrete and say who would do it. Ideas to weigh: companies funding the projects they ship, paid security audits for critical libraries, shared maintainer teams so no project has a single point of failure, or requirements for companies to list and support their open source dependencies. Explain how it would work and what it would cost.</p>
-    </div>
+    <p>With the advent of AI, many people now have immense power to generate and modify code, and the volume of pull requests and bug reports has risen sharply. Much of it is low quality. In a Linux Foundation survey, maintainers of projects with more than 50 contributors estimated that close to a third of the changes reaching them are low quality or AI-generated.<a class="ref" href="#src-ai-lf" aria-label="Source 15">[15]</a> The curl project ended its bug bounty program in January 2026 after its maintainers struggled to assess a flood of AI-generated reports,<a class="ref" href="#src-ai-curl" aria-label="Source 14">[14]</a> and GitHub has discussed letting maintainers turn off pull requests entirely.<a class="ref" href="#src-ai-github" aria-label="Source 16">[16]</a> More code is arriving, but the number of people able to review it has not grown, which makes it easier for a harmful change to slip through.</p>
+    <p>The solution to this problem is most certainly not an abandonment of open source software in the commercial setting, but rather an extensive audit of all open source technologies being used. The obligation is placed upon whoever decided to implement a specific tool. In practice, that audit would include:</p>
+    <ul>
+      <li><strong>Knowing what you run.</strong> Keep a software bill of materials (SBOM): an inventory of every component, including dependencies of dependencies.<a class="ref" href="#src-sbom-cisa" aria-label="Source 17">[17]</a></li>
+      <li><strong>Checking the people, not just the code.</strong> Track how many active maintainers each critical project has, and treat a sudden change in ownership or maintainers as a warning sign, since that is how both xz Utils and event-stream were compromised.<a class="ref" href="#src-xz-paper" aria-label="Source 2">[2]</a><a class="ref" href="#src-es-sophos" aria-label="Source 10">[10]</a></li>
+      <li><strong>Reviewing updates before shipping them.</strong> Pin exact versions and look at what changed, including release files that don't match the public source code. That mismatch is where the xz backdoor was hidden.<a class="ref" href="#src-xz-techtarget" aria-label="Source 6">[6]</a></li>
+      <li><strong>Giving back where it's needed.</strong> When an audit finds a critical project kept alive by one exhausted volunteer, the responsible step is to fund it or assign engineers to help maintain it, not just to write the risk down.</li>
+    </ul>
+    <p>This work would fall to each company's own engineering and security teams, and its depth should match how critical each dependency is: a library that handles logins or encryption deserves far more scrutiny than one that formats dates. It costs time and money, but far less than shipping a backdoor to every customer. It also means the companies that benefit most from open source finally share the work of keeping it safe, instead of leaving it to whoever happens to notice something odd.</p>
   </div>
 </section>
 
@@ -137,8 +142,20 @@
       <li id="src-k-nvd"><a href="https://nvd.nist.gov/vuln/detail/CVE-2003-1161">CVE-2003-1161</a>, National Vulnerability Database.</li>
     </ul>
 
+    <h3>AI and maintainer workload</h3>
+    <ul>
+      <li id="src-ai-curl"><a href="https://www.theregister.com/2026/01/21/curl_ends_bug_bounty/">Curl shutters bug bounty program to remove incentive for submitting AI slop</a>, The Register, Jan. 21, 2026.</li>
+      <li id="src-ai-lf"><a href="https://helpnetsecurity.com/2026/10/26/linux-foundation-open-source-ai-slop">AI slop is piling up highest on the biggest open-source projects</a>, Help Net Security, Oct. 26, 2026.</li>
+      <li id="src-ai-github"><a href="https://www.theregister.com/2026/02/03/github_kill_switch_pull_requests_ai">GitHub ponders kill switch for pull requests to stop AI slop</a>, The Register, Feb. 3, 2026.</li>
+    </ul>
+
+    <h3>Software inventories</h3>
+    <ul>
+      <li id="src-sbom-cisa"><a href="https://www.cisa.gov/sbom">Software Bill of Materials (SBOM)</a>, Cybersecurity and Infrastructure Security Agency (CISA).</li>
+    </ul>
+
     <h3>Class materials and other sources</h3>
-    <div class="placeholder"><p><strong>[Add your own.]</strong> Class readings, any sources for Heartbleed and Log4Shell, and anything else you cite, in the citation style your instructor requires.</p></div>
+    <div class="placeholder"><p><strong>[Add your own.]</strong> Class readings and anything else you cite, in the citation style your instructor requires.</p></div>
 
     <p class="note">The simulation's project, "tinyzip", the company "Brightmoor Systems" and every character in it are invented. Nothing on this site collects or sends any data about you.</p>
   </div>
