@@ -227,6 +227,12 @@ button { font: inherit; color: inherit; }
 .task { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; font-size: .85rem; border-radius: 4px;
   border: 1px solid rgba(255,255,255,.35); background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.06) 50%, rgba(255,255,255,.12)); }
 .tray { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: .82rem; }
+.music-btn { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 4px; cursor: pointer; color: #e6f4ff; font-size: .82rem;
+  border: 1px solid rgba(255,255,255,.3); background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 50%, rgba(255,255,255,.1)); }
+.music-btn:hover { border-color: rgba(255,255,255,.6); }
+.music-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.music-btn.on { color: #fff; border-color: rgba(140,230,255,.8); background: linear-gradient(180deg, rgba(120,220,255,.55), rgba(30,140,210,.35) 50%, rgba(60,170,230,.45)); box-shadow: 0 0 10px rgba(110,220,255,.5); }
+@media (max-width: 640px) { .music-btn .label { display: none; } }
 .skip-sim { background: none; border: 0; color: #cfe9ff; text-decoration: underline; cursor: pointer; padding: 4px; }
 .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 

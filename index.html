@@ -70,6 +70,9 @@
     <button type="button" class="orb" data-joke="This orb does nothing. Neither does the cold coffee." aria-label="Start orb (decorative)"><span></span></button>
     <div class="task"><i class="gem sm" aria-hidden="true"></i>Inbox</div>
     <div class="tray">
+      <button type="button" class="music-btn" id="music-btn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <span class="label">Music off</span></button>
       <button type="button" class="skip-sim" id="skip-sim">Skip the simulation</button>
       <time class="clock" id="clock">Day 1 &middot; 9:00 PM</time>
     </div>
@@ -165,5 +168,6 @@
 </main>
 
 <script src="script.js"></script>
+<script src="music.js"></script>
 </body>
 </html>
